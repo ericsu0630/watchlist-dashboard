@@ -16,7 +16,8 @@ function rows(event) {
     dd.textContent = value;
     dl.append(dt, dd);
   };
-  add('Ex-dividend date', dateText(event.exDate));
+  const today = new Date(Date.now() + 8 * 3600_000).toISOString().slice(0, 10); // Taipei
+  add('Ex-dividend date', event.exDate > today ? `${dateText(event.exDate)} (upcoming)` : dateText(event.exDate));
   if (event.cash != null) {
     add('Amount', `${event.cash} TWD`);
   }

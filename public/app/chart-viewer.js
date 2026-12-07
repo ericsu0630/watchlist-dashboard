@@ -41,10 +41,13 @@ export function updateChartViewerHeader(tile) {
   setAttr(chartViewer.close, 'aria-label', `Close ${symbol} enlarged chart`);
 }
 
+// Latest candle near the right edge, leaving room for an announced dividend if one is coming soon.
+const UPCOMING_ROOM_MAX = 40; // candles; a dividend further out than this is left for the user to scroll to
 function resetChartViewerRange() {
   const ts = chartViewer.series.chart.timeScale();
   ts.applyOptions({ barSpacing: Math.max(state.zoom, 6) });
-  ts.scrollToPosition(2, false);
+  const ahead = chartViewer.dividendLayer?.upcomingAhead() || 0;
+  ts.scrollToPosition(ahead && ahead <= UPCOMING_ROOM_MAX ? ahead + 3 : 2, false);
 }
 
 function showChartViewerStatus(message) {
@@ -93,7 +96,7 @@ export function openChartViewer(tile, { dividend = null } = {}) {
     const lastClose = series.candleData.at(-1)?.close ?? tile.candleData.at(-1)?.close ?? initialClose;
     return suggestPriceLinePrice(series, lines, lastClose);
   });
-  chartViewer.dividendLayer = createDividendLayer(chartViewer.series, { interval: () => tfPreset(chartViewer.tf).interval });
+  chartViewer.dividendLayer = createDividendLayer(chartViewer.series, { interval: () => tfPreset(chartViewer.tf).interval, upcoming: true });
   chartViewer.dividendLayer.setEvents(tile.dividends);
   dividendPanel.attach(chartViewer.series, chartViewer.dividendLayer);
   seedChartViewer();
