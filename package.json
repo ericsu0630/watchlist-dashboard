@@ -1,6 +1,6 @@
 {
   "name": "portfolio-dashboard",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Local investment watchlist dashboard: TradingView data + Lightweight Charts",
   "main": "server.js",
   "scripts": {
