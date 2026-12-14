@@ -98,10 +98,6 @@ Run `bash menubar/install.sh` once. It needs Xcode's command line tools. It buil
 
 The interval buttons and candle-width slider apply to the whole grid. Hover over a chart to read candle values.
 
-Next to each exchange name, a label shows the market's session: **Open**, **Pre** (pre-market), **After** (after hours), **Night** (US overnight trading), or **Closed**. The enlarged chart shows it too.
-
-Turn on **⋮ → US extended hours** to include pre-market, after-hours and night trading for US stocks and ETFs. Their 1H and 4H candles then cover 23 hours a day and start on the hour. During the night session (8 pm to 4 am New York time), the price comes from night trades, and the day change is measured from the last regular-session close. Daily and longer candles don't change. With the setting off, TradingView doesn't send night trades, so a US tile shows the last after-hours price with a **Price from** tag.
-
 Click or tap a chart to enlarge it. Scroll or pinch to zoom, and drag to pan. The enlarged view starts with the grid’s interval and lets you change its interval and zoom independently. Press Esc to close it.
 
 While a chart is enlarged, the browser tab shows its symbol and latest price. After five minutes in the background, only the enlarged chart keeps streaming.
@@ -118,6 +114,28 @@ Taiwan stocks and ETFs show a **D** badge at the bottom of the chart under each 
 
 ![Enlarged AAPL chart with three horizontal lines and the selected line’s settings highlighted](docs/screenshot-enlarged.png)
 
+### Market sessions and extended hours
+
+Next to each exchange name, a label shows the market's session:
+
+| Label | Session |
+| --- | --- |
+| **Open** | Regular trading hours |
+| **Pre** | Pre-market |
+| **After** | After hours |
+| **Night** | US overnight trading, 8 pm to 4 am New York time (trading starts at 9 pm) |
+| **Closed** | Market closed |
+
+The enlarged chart shows the same label next to the exchange name.
+
+US stocks and ETFs trade 23 hours a day on Nasdaq and NYSE Arca. Turn on **⋮ → US extended hours** to include pre-market, after-hours and night trading:
+
+- 1H and 4H candles cover all 23 hours and start on the hour (10:00, 11:00) instead of at :30.
+- During the night session, the price comes from night trades, and the day change is measured from the last regular-session close.
+- Daily and longer candles don't change, and neither do other markets.
+
+With the setting off, TradingView doesn't send night trades. During the night session, a US tile shows the last after-hours price with a **Price from** tag that gives its time.
+
 ## Read the news
 
 Click **News** to see recent headlines for your watchlist. Filter by tab or symbol, then click a headline to open the story.
@@ -125,7 +143,7 @@ Use **Charts** on the left to go back or **Refresh** on the right to check for n
 
 ## Back up or move your watchlist
 
-Your browser saves your tabs, symbols, and chart settings. To keep them in step across browsers, [sync with an account](#sync-with-an-account). Use **⋮ → Export** to download a JSON backup that includes your indicator settings.
+Your browser saves your tabs, symbols, and chart settings. To keep them in step across browsers, [sync with an account](#sync-with-an-account). Use **⋮ → Export** to download a JSON backup that includes your chart and indicator settings.
 
 Use **⋮ → Import…** to open a backup. Choose **Merge with my tabs** to add missing symbols or **Replace my tabs** to use the tabs and symbols from the backup. Both options apply the chart settings in the file.
 
@@ -142,7 +160,7 @@ Accounts live in `data/accounts.json` on the machine that runs the server. Passw
 
 ## Market data
 
-TradingView provides chart data and headlines. The app also uses Yahoo股市 for live Taiwan prices, local headlines and dividend history. Some symbols have delayed or end-of-day data. Look for the label on the chart tile. If the connection drops, the app reconnects automatically.
+TradingView provides chart data and headlines. The app also uses Yahoo股市 for live Taiwan prices, local headlines and dividend history. Some symbols have delayed or end-of-day data. Look for the label on the chart tile. TradingView's US prices skip night-session trades unless you turn on [US extended hours](#market-sessions-and-extended-hours). If the connection drops, the app reconnects automatically.
 
 ### TradingView login (optional)
 
@@ -169,5 +187,7 @@ Keep `.env` private. Anyone with those cookies can use your TradingView session.
 The Node.js server (`server.js` and `lib/`) fetches data and serves the browser app in `public/`. The charts use Lightweight Charts. [Lightweight Charts](https://www.tradingview.com/lightweight-charts/)
 
 The app connects to TradingView through an unofficial community library. [TradingView-API](https://github.com/Mathieu2301/TradingView-API)
+
+US night-session prices come from TradingView's 23-hour candles (`lib/night-price.js`).
 
 Accounts and sync are in `lib/accounts.js` and `lib/account-routes.js` on the server, and `public/app/account.js` in the page. The macOS menu bar app for a cloned repo is in `menubar/`. The standalone `Watchlist.app` and its build script are in `macapp/`. The Windows tray app (`Watchlist.exe`, written in Go) and its build scripts are in `winapp/`.
