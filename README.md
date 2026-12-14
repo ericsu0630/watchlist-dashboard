@@ -116,17 +116,17 @@ Taiwan stocks and ETFs show a **D** badge at the bottom of the chart under each 
 
 ### Market sessions and extended hours
 
-Next to each exchange name, a label shows the market's session:
+The dot next to each exchange name shows the market's session. Hover over it to see the session's name.
 
-| Label | Session |
+| Dot | Session |
 | --- | --- |
-| **Open** | Regular trading hours |
-| **Pre** | Pre-market |
-| **After** | After hours |
-| **Night** | US overnight trading, 8 pm to 4 am New York time (trading starts at 9 pm) |
-| **Closed** | Market closed |
+| Green | Regular trading hours |
+| Amber | Pre-market |
+| Orange | After hours |
+| Blue | US night session, 8 pm to 4 am New York time (trading starts at 9 pm) |
+| Grey | Market closed |
 
-The enlarged chart shows the same label next to the exchange name.
+The enlarged chart shows the same dot next to the exchange name.
 
 US stocks and ETFs trade 23 hours a day on Nasdaq and NYSE Arca. Turn on **⋮ → US extended hours** to include pre-market, after-hours and night trading:
 

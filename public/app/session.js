@@ -1,13 +1,13 @@
-// Market session labels (Open, Pre, After, Night, Closed) shown on tiles and the enlarged chart.
-import { setText, setAttr } from './util.js';
+// Market session dots (open, pre-market, after hours, night, closed) on tiles and the enlarged chart.
+import { setAttr } from './util.js';
 
-// TradingView's current_session values: [short label, full name, colour class].
+// TradingView's current_session values: [name, colour class].
 const SESSIONS = {
-  market: ['Open', 'Market open', 'open'],
-  pre_market: ['Pre', 'Pre-market', 'ext'],
-  post_market: ['After', 'After hours', 'ext'],
-  night: ['Night', 'Night session', 'night'],
-  out_of_session: ['Closed', 'Market closed', ''],
+  market: ['Market open', 'open'],
+  pre_market: ['Pre-market', 'pre'],
+  post_market: ['After hours', 'after'],
+  night: ['Night session', 'night'],
+  out_of_session: ['Market closed', ''],
 };
 // TradingView's prices skip night-session trades; a night price older than this gets a tag.
 const NIGHT_STALE_S = 30 * 60;
@@ -24,24 +24,23 @@ export function nightPriceTag(quote) {
   return `Price from ${lastTradeTime.format(quote.lp_time * 1000)}`;
 }
 
-// Short label, full name and colour class for a session value; unknown values get a tidied label.
+// Name and colour class for a session value; unknown values get a tidied name and grey.
 export function sessionInfo(s) {
   if (SESSIONS[s]) {
     return SESSIONS[s];
   }
   const words = String(s).replace(/_/g, ' ');
-  const name = words.charAt(0).toUpperCase() + words.slice(1);
-  return [name, name, ''];
+  return [words.charAt(0).toUpperCase() + words.slice(1), ''];
 }
 
-// Shows a session value on a label element (the tile's and the enlarged chart's).
+// Shows a session value on a dot (the tile's and the enlarged chart's); hover shows its name.
 export function renderSession(el, s) {
   el.hidden = !s;
   if (!s) {
     return;
   }
-  const [label, name, kind] = sessionInfo(s);
-  setText(el, label);
+  const [name, kind] = sessionInfo(s);
   setAttr(el, 'class', `session ${kind}`.trim());
   setAttr(el, 'title', name);
+  setAttr(el, 'aria-label', name);
 }
