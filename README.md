@@ -2,7 +2,7 @@
 
 Track stocks, ETFs, and crypto with candlestick charts and news. Run it as an app on a Mac or Windows PC, or [from source](#run-it) in your browser.
 
-![Watchlist grid with moving averages on the AAPL chart and RSI underneath](docs/screenshot.png)
+![Watchlist grid with session labels (Pre, Closed, Open), moving averages on the AAPL chart and RSI underneath](docs/screenshot.png)
 
 Screenshots use simulated prices.
 
