@@ -8,7 +8,7 @@ import { applySort, LIVE_SORTS, resortSoon, setSort } from './sort.js';
 import { menu, openMenu, closeMenu, choiceDialog } from './menu.js';
 import { warmNews } from './news.js';
 import { sendWatch } from './live.js';
-import { setTimeframe } from './timeframe.js';
+import { setTimeframe, setExtendedHours } from './timeframe.js';
 import { setZoom } from './zoom.js';
 import { account, openAccountDialog, signOut, syncNow } from './account.js';
 
@@ -16,7 +16,7 @@ import { account, openAccountDialog, signOut, syncNow } from './account.js';
 function exportBoard() {
   const tabs = state.tabs.map((t) => ({ name: t.name, sort: t.sort, symbols: [...t.symbols] }));
   const indicators = Object.fromEntries(allSymbols().map((symbol) => [symbol, readIndicatorSettings(symbol)]));
-  const settings = { candleInterval: state.tf, candleWidthPx: state.zoom, indicators };
+  const settings = { candleInterval: state.tf, candleWidthPx: state.zoom, extendedHours: state.extended, indicators };
   const data = { app: 'watchlist-dashboard', version: 1, exportedAt: new Date().toISOString(), settings, tabs };
   const blob = new Blob([`${JSON.stringify(data, null, 2)}\n`], { type: 'application/json' });
   const d = new Date();
@@ -63,6 +63,9 @@ function parseImport(text) {
   const settings = {};
   if (TIMEFRAMES.some((t) => t.id === st.candleInterval)) settings.tf = st.candleInterval;
   if (typeof st.candleWidthPx === 'number' && Number.isFinite(st.candleWidthPx)) settings.zoom = clampZoom(st.candleWidthPx);
+  if (typeof st.extendedHours === 'boolean') {
+    settings.extended = st.extendedHours;
+  }
   const indicators = new Map();
   if (st.indicators && typeof st.indicators === 'object' && !Array.isArray(st.indicators)) {
     for (const [id, rawSettings] of Object.entries(st.indicators)) {
@@ -95,6 +98,7 @@ async function importBoard(file) {
   const changes = [
     settings.tf && settings.tf !== state.tf && `candle interval to ${TIMEFRAMES.find((t) => t.id === settings.tf).label}`,
     settings.zoom != null && settings.zoom !== state.zoom && `candle width to ${settings.zoom} px`,
+    settings.extended != null && settings.extended !== state.extended && `US extended hours ${settings.extended ? 'on' : 'off'}`,
   ].filter(Boolean);
   const mine = allSymbols().length;
   const skipped = [invalid && `${plural(invalid, 'entry', 'entries')} that ${invalid === 1 ? 'isn’t a symbol' : 'aren’t symbols'}`, repeated && `${plural(repeated, 'repeated symbol')}`].filter(Boolean);
@@ -147,6 +151,9 @@ async function importBoard(file) {
   sendWatch();
   if (settings.tf) setTimeframe(settings.tf); // both no-ops when unchanged
   if (settings.zoom != null) setZoom(settings.zoom);
+  if (settings.extended != null) {
+    setExtendedHours(settings.extended);
+  }
   warmNews();
   if (LIVE_SORTS.has(state.sort)) resortSoon();
   scrollTo(0, 0);
@@ -172,6 +179,8 @@ export function setupImportExport() {
       : [{ label: 'Sign in to sync…', action: openAccountDialog }];
     openMenu({}, moreBtn, 'Account, import and export', [
       ...accountItems,
+      { separator: true },
+      { label: 'US extended hours', hint: '1H · 4H', checked: state.extended, checkbox: true, action: () => setExtendedHours(!state.extended) },
       { separator: true },
       { label: 'Import…', hint: '.json', action: () => importInput.click() },
       { label: 'Export', hint: '.json', action: exportBoard },

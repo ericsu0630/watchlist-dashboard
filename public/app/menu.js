@@ -17,7 +17,7 @@ export function openMenu(e, anchor, label, items, toggle = null) {
     if (item.heading) { const h = document.createElement('div'); h.className = 'menu-heading'; h.role = 'presentation'; h.textContent = item.heading; menu.append(h); continue; }
     const b = document.createElement('button');
     b.type = 'button';
-    b.role = item.checked != null ? 'menuitemradio' : 'menuitem';
+    b.role = item.checked == null ? 'menuitem' : item.checkbox ? 'menuitemcheckbox' : 'menuitemradio';
     if (item.checked != null) b.setAttribute('aria-checked', String(item.checked));
     b.tabIndex = -1;
     b.className = `menu-item${item.danger ? ' danger' : ''}${item.checked != null ? ' radio' : ''}`;

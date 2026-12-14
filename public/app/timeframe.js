@@ -1,6 +1,7 @@
 import { $ } from './util.js';
 import { TIMEFRAMES } from '../timeframes.js';
-import { state, save, tiles } from './state.js';
+import { isUsListing } from '../symbols.js';
+import { state, save, tiles, isIntraday } from './state.js';
 import { chartViewer, setChartViewerTimeframe } from './chart-viewer.js';
 import { sendWatch } from './live.js';
 
@@ -43,6 +44,23 @@ export function setTimeframe(id) {
   save();
   syncTfButtons(tfEl, state.tf);
   for (const tile of tiles.values()) tile.applyTimeframe();
+  sendWatch();
+}
+
+// US extended hours on or off. US tiles on 1H or 4H reload their candles.
+export function setExtendedHours(on) {
+  if (on === state.extended) {
+    return;
+  }
+  state.extended = on;
+  save();
+  if (isIntraday()) {
+    for (const tile of tiles.values()) {
+      if (isUsListing(tile.symbol)) {
+        tile.applyTimeframe();
+      }
+    }
+  }
   sendWatch();
 }
 

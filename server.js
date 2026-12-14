@@ -18,7 +18,8 @@ import { TIMEFRAMES, DEFAULT_TIMEFRAME } from './public/timeframes.js';
 import { createNewsService, NEWS_WINDOW_HOURS } from './lib/news.js';
 import { createSearchCache } from './lib/search-cache.js';
 import { warnEvery } from './lib/log.js';
-import { isSymbol } from './public/symbols.js';
+import { isSymbol, isUsListing, EXTENDED_SESSION } from './public/symbols.js';
+import { createNightPrice } from './lib/night-price.js';
 import { createAccounts } from './lib/accounts.js';
 import { accountRouter } from './lib/account-routes.js';
 
@@ -259,9 +260,12 @@ class Stream {
 }
 
 const streams = new Map();
+// Intervals shorter than a day, where extended hours add candles.
+const INTRADAY_TFS = new Set(TIMEFRAMES.filter((t) => /^\d+$/.test(t.interval)).map((t) => t.id));
 
-function candleStream(symbol, tf) {
-  const key = `bars|${symbol}|${tf}`;
+// `session`: a TradingView session such as '23h' (US extended hours), or null for regular hours.
+function candleStream(symbol, tf, session = null) {
+  const key = `bars|${symbol}|${tf}${session ? `|${session}` : ''}`;
   if (streams.has(key)) return streams.get(key);
   const preset = TIMEFRAMES.find((t) => t.id === tf) || TIMEFRAMES.find((t) => t.id === DEFAULT_TIMEFRAME);
   const s = new Stream(key, async (stream) => {
@@ -287,7 +291,7 @@ function candleStream(symbol, tf) {
       onError(err) {
         stream.fail(err);
       },
-    });
+    }, session ? { session } : undefined);
     if (handle.info) stream.broadcast({ type: 'info', symbol, info: pickInfo(handle.info) }, 'info');
     return handle;
   });
@@ -302,18 +306,41 @@ function candleStream(symbol, tf) {
   return s;
 }
 
-function quoteStream(symbol) {
-  const key = `quote|${symbol}`;
+// `extended`: during the US night session, take the price from night candles (lib/night-price.js).
+function quoteStream(symbol, extended = false) {
+  const key = `quote|${symbol}${extended ? '|ext' : ''}`;
   if (streams.has(key)) return streams.get(key);
   const s = new Stream(key, async (stream) => {
-    return source.watchQuote(symbol, {
-      onData(quote) {
-        stream.broadcast({ type: 'quote', symbol, quote: pickQuote(quote) }, 'quote');
-      },
-      onError(err) {
-        stream.fail(err);
-      },
-    });
+    let latest = null;
+    const sendQuote = () => {
+      const quote = night ? night.apply(latest) : latest;
+      stream.broadcast({ type: 'quote', symbol, quote: pickQuote(quote) }, 'quote');
+    };
+    const night = extended ? createNightPrice(source, symbol, () => {
+      if (latest) {
+        sendQuote();
+      }
+    }) : null;
+    let handle;
+    try {
+      handle = await source.watchQuote(symbol, {
+        onData(quote) {
+          latest = quote;
+          sendQuote();
+        },
+        onError(err) {
+          stream.fail(err);
+        },
+      });
+    } catch (err) {
+      night?.stop();
+      throw err;
+    }
+    if (!night) {
+      return handle;
+    }
+    handle.closed?.then(() => night.stop());
+    return { ...handle, stop: () => { night.stop(); return handle.stop(); } };
   });
   // A failed quote should not show an error on the tile; the chart still works.
   s.errorMessage = (code) => ({ type: 'quote_error', symbol, code });
@@ -335,6 +362,7 @@ function pickQuote(q) {
     lp: q.lp, ch: q.ch, chp: q.chp, currency_code: q.currency_code, description: q.description,
     exchange: q.exchange, short_name: q.short_name, pricescale: q.pricescale,
     current_session: q.current_session, update_mode: q.update_mode, lp_time: q.lp_time,
+    night_price: q.night_price === true, // price taken from US night-session candles
     price_source: q.price_source ?? null, // set when the price comes from somewhere other than TradingView
     // With a live price source: today's open, high and low, for drawing the current candle.
     day_open: q.day_open ?? null, day_high: q.day_high ?? null, day_low: q.day_low ?? null,
@@ -356,15 +384,22 @@ wss.on('connection', (ws) => {
     const gridIntervalChanged = tf !== ws.gridInterval;
     ws.gridInterval = tf;
     const symbols = [...new Set(msg.symbols.filter(isSymbol))].slice(0, 80);
+    // Extended hours: US listings get 23-hour candles on 1H and 4H, and night-session prices.
+    const extended = msg.extended === true;
+    const addBars = (sym, t) => {
+      const session = extended && isUsListing(sym) && INTRADAY_TFS.has(t) ? EXTENDED_SESSION : null;
+      wanted.set(`bars|${sym}|${t}${session ? `|${session}` : ''}`, () => candleStream(sym, t, session));
+    };
 
     const wanted = new Map();
     for (const sym of symbols) {
-      wanted.set(`bars|${sym}|${tf}`, () => candleStream(sym, tf));
-      wanted.set(`quote|${sym}`, () => quoteStream(sym));
+      addBars(sym, tf);
+      const ext = extended && isUsListing(sym);
+      wanted.set(`quote|${sym}${ext ? '|ext' : ''}`, () => quoteStream(sym, ext));
     }
     const viewer = msg.viewer;
     if (symbols.includes(viewer?.symbol) && TIMEFRAMES.some((t) => t.id === viewer.tf)) {
-      wanted.set(`bars|${viewer.symbol}|${viewer.tf}`, () => candleStream(viewer.symbol, viewer.tf));
+      addBars(viewer.symbol, viewer.tf);
     }
     for (const [key, stream] of ws.subs) {
       if (!wanted.has(key)) { stream.remove(ws); ws.subs.delete(key); }
@@ -373,7 +408,7 @@ wss.on('connection', (ws) => {
       const current = ws.subs.get(key);
       if (current) {
         // A grid interval can already be streaming for the enlarged chart.
-        if (gridIntervalChanged && key.startsWith('bars|') && key.endsWith(`|${tf}`)) {
+        if (gridIntervalChanged && key.startsWith('bars|') && key.split('|')[2] === tf) {
           current.replay(ws);
         }
         continue;

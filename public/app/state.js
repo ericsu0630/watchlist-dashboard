@@ -18,6 +18,8 @@ export const state = {
   tf: store.get('pd.tf', DEFAULT_TIMEFRAME),
 };
 if (!TIMEFRAMES.some((t) => t.id === state.tf)) state.tf = DEFAULT_TIMEFRAME;
+// US extended hours: 1H and 4H candles and night prices include trading outside regular hours.
+state.extended = store.get('pd.extendedHours', false) === true;
 
 // Candle width (Lightweight Charts "bar spacing": px from one candle's centre to the next), shared by tile charts.
 // Enlarged charts start near this width but keep their own view. The slider limits match index.html.
@@ -68,6 +70,7 @@ Object.defineProperty(state, 'sort', { get: () => activeTab().sort, set: (v) => 
 export const save = () => {
   store.set('pd.tabs', state.tabs); store.set('pd.activeTab', state.activeTab);
   store.set('pd.tf', state.tf); store.set('pd.zoomPx', state.zoom);
+  store.set('pd.extendedHours', state.extended);
   store.set('pd.symbols', allSymbols()); // flat list, still readable by older versions of the page
 };
 save();

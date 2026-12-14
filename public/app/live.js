@@ -23,7 +23,7 @@ export function sendWatch() {
   }
   const { dialog, tile, tf } = chartViewer;
   const viewer = dialog.open ? { symbol: tile.symbol, tf } : null;
-  const watch = { type: 'watch', symbols: state.symbols, tf: state.tf };
+  const watch = { type: 'watch', symbols: state.symbols, tf: state.tf, extended: state.extended };
   if (gridPaused) {
     watch.symbols = viewer ? [viewer.symbol] : [];
     watch.tf = viewer?.tf ?? state.tf;

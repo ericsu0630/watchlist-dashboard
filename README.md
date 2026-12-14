@@ -98,7 +98,9 @@ Run `bash menubar/install.sh` once. It needs Xcode's command line tools. It buil
 
 The interval buttons and candle-width slider apply to the whole grid. Hover over a chart to read candle values.
 
-Next to each exchange name, a label shows the market's session: **Open**, **Pre** (pre-market), **After** (after hours), **Night** (US overnight trading), or **Closed**. The enlarged chart shows it too. TradingView doesn't send night-session trades, so during the night session a US chart shows the last after-hours price with a **Price from** tag.
+Next to each exchange name, a label shows the market's session: **Open**, **Pre** (pre-market), **After** (after hours), **Night** (US overnight trading), or **Closed**. The enlarged chart shows it too.
+
+Turn on **⋮ → US extended hours** to include pre-market, after-hours and night trading for US stocks and ETFs. Their 1H and 4H candles then cover 23 hours a day and start on the hour. During the night session (8 pm to 4 am New York time), the price comes from night trades, and the day change is measured from the last regular-session close. Daily and longer candles don't change. With the setting off, TradingView doesn't send night trades, so a US tile shows the last after-hours price with a **Price from** tag.
 
 Click or tap a chart to enlarge it. Scroll or pinch to zoom, and drag to pan. The enlarged view starts with the grid’s interval and lets you change its interval and zoom independently. Press Esc to close it.
 
@@ -133,7 +135,7 @@ An account keeps the same board on every browser and device that uses this serve
 
 - Open **⋮ → Sign in to sync…**, then choose **Create an account**. Use a username of 3–32 letters, numbers, dots, dashes or underscores and a password of at least 8 characters.
 - Sign in on another browser. If it already has a board, you choose which one to keep.
-- After that, tabs, symbols, candle interval, candle width and indicator settings sync on their own. A change shows up in your other signed-in browsers within a few seconds. If two browsers change the board at the same moment, the last change wins.
+- After that, tabs, symbols, candle interval, candle width, US extended hours and indicator settings sync on their own. A change shows up in your other signed-in browsers within a few seconds. If two browsers change the board at the same moment, the last change wins.
 - **⋮ → Sign out** stops syncing and keeps the board on that device.
 
 Accounts live in `data/accounts.json` on the machine that runs the server. Passwords are stored as salted hashes. The file is not in git; back it up if you care about it. Sign-in is over plain HTTP unless you put the server behind HTTPS (for example `tailscale serve`), so use it on networks you trust. Signing in doesn't lock the dashboard; anyone who can reach the server can still open it.

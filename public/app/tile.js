@@ -270,7 +270,8 @@ export class Tile extends CandleSeries {
     }
     const delayTitle = eod ? 'TradingView only updates this symbol after the market closes'
       : m ? 'TradingView is sending delayed data for this symbol'
-      : nightStale ? 'TradingView doesn’t send night-session trades, so this is the last after-hours price' : '';
+      : nightStale ? (quote.night_price ? 'No night-session trades since then'
+        : 'TradingView doesn’t send night-session trades, so this is the last after-hours price. Turn on US extended hours in the ⋮ menu for night prices.') : '';
     setAttr(delay, 'title', delayTitle);
     updateChartViewerHeader(this);
   }
