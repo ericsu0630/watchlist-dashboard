@@ -350,6 +350,7 @@ button { font: inherit; color: inherit; }
 .chart-viewer-titles { min-width: 0; }
 .chart-viewer-titles h2 { margin: 0; font: 700 24px/1.05 var(--num); letter-spacing: .01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .chart-viewer-titles p { margin: 4px 0 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; color: var(--muted); }
+.chart-viewer-titles p .session { margin-right: 8px; vertical-align: 1px; }
 .chart-viewer-hint { margin: 0 0 0 auto; font-size: 13px; color: var(--muted); }
 .chart-viewer-close {
   display: grid; place-items: center; width: 36px; height: 36px; padding: 0;
@@ -427,9 +428,16 @@ main { padding: 10px 10px 32px; }
 .meta .exch { font-weight: 500; color: var(--ink-2); }
 .ident .name { margin-top: 3px; min-height: 1lh; color: var(--muted); }
 .ident :is(.ticker, .exch, .name) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.session { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--muted); }
-.session.open { background: var(--up); }
-.session.ext { background: var(--amber); }
+/* Session label: a coloured dot and a short name (Open, Pre, After, Night, Closed). */
+.session {
+  --dot: var(--muted);
+  flex: none; display: inline-flex; align-items: center; gap: 4px;
+  font: 500 11px/1 var(--ui); font-style: normal; color: var(--muted); white-space: nowrap;
+}
+.session::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--dot); }
+.session.open { --dot: var(--up); color: var(--up); }
+.session.ext { --dot: var(--amber); color: var(--amber); }
+.session.night { --dot: var(--accent); color: var(--accent); }
 
 .quote { text-align: right; padding-left: 8px; }
 .price { font: 600 21px/1.05 var(--num); font-variant-numeric: tabular-nums; border-radius: 4px; padding: 0 3px; margin-right: -3px; }

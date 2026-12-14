@@ -8,10 +8,11 @@ import { setupIndicatorSettings } from './indicator-settings.js';
 import { suggestPriceLinePrice } from './price-lines.js';
 import { syncTfButtons } from './timeframe.js';
 import { sendWatch } from './live.js';
+import { renderSession } from './session.js';
 
 export const chartViewer = {
   dialog: $('#chart-viewer'), host: $('#chart-viewer-chart'), title: $('#chart-viewer-title'), meta: $('#chart-viewer-meta'), close: $('#chart-viewer-close'),
-  price: $('#chart-viewer-price'), change: $('#chart-viewer-change'),
+  price: $('#chart-viewer-price'), change: $('#chart-viewer-change'), session: $('#chart-viewer-session'),
   intervals: $('#chart-viewer-tf'), status: $('#chart-viewer-status'),
   tile: null, tf: null, series: null, returnFocus: null, dividendLayer: null,
 };
@@ -30,6 +31,7 @@ export function updateChartViewerHeader(tile) {
     : tile.ui.price.textContent;
   setText(chartViewer.title, symbol);
   setText(chartViewer.meta, [exchange, description].filter(Boolean).join(' · '));
+  renderSession(chartViewer.session, tile.quote.current_session);
   setText(chartViewer.price, price);
   const title = `${symbol} · ${price}`;
   if (document.title !== title) {

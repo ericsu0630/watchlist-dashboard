@@ -98,6 +98,8 @@ Run `bash menubar/install.sh` once. It needs Xcode's command line tools. It buil
 
 The interval buttons and candle-width slider apply to the whole grid. Hover over a chart to read candle values.
 
+Next to each exchange name, a label shows the market's session: **Open**, **Pre** (pre-market), **After** (after hours), **Night** (US overnight trading), or **Closed**. The enlarged chart shows it too. TradingView doesn't send night-session trades, so during the night session a US chart shows the last after-hours price with a **Price from** tag.
+
 Click or tap a chart to enlarge it. Scroll or pinch to zoom, and drag to pan. The enlarged view starts with the grid’s interval and lets you change its interval and zoom independently. Press Esc to close it.
 
 While a chart is enlarged, the browser tab shows its symbol and latest price. After five minutes in the background, only the enlarged chart keeps streaming.

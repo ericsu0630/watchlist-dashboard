@@ -9,8 +9,7 @@ import { readIndicatorSettings } from './indicator-settings.js';
 import { createIndicatorRenderer } from './indicators.js';
 import { removeSymbol, moveSymbol } from './board.js';
 import { setupDrag } from './drag.js';
-
-const SESSION_LABELS = { market: 'Market open', pre_market: 'Pre-market', post_market: 'After hours', out_of_session: 'Market closed' };
+import { renderSession, nightPriceTag } from './session.js';
 
 // Charts exist only for tiles on screen or within 300 px of it.
 const visibility = new IntersectionObserver((entries) => {
@@ -251,11 +250,8 @@ export class Tile extends CandleSeries {
       setAttr(change, 'aria-label', `Day change ${pct} percent`);
     }
 
-    const s = quote.current_session;
-    if (s) {
-      session.hidden = false;
-      setAttr(session, 'class', `session ${s === 'market' ? 'open' : (s === 'pre_market' || s === 'post_market') ? 'ext' : ''}`);
-      setAttr(session, 'title', SESSION_LABELS[s] || s);
+    if (quote.current_session) {
+      renderSession(session, quote.current_session);
     }
 
     // Data that isn't live gets a tag: "15 min delay", or "End of day" for feeds TradingView only
@@ -263,10 +259,19 @@ export class Tile extends CandleSeries {
     // the previous day's numbers all session.
     const m = /^delayed[^\d]*(\d+)/.exec(quote.update_mode || '');
     const eod = quote.update_mode === 'endofday';
-    delay.hidden = !m && !eod;
-    if (m) setText(delay, `${Math.round(Number(m[1]) / 60)} min delay`);
-    else if (eod) setText(delay, 'End of day');
-    setAttr(delay, 'title', eod ? 'TradingView only updates this symbol after the market closes' : m ? 'TradingView is sending delayed data for this symbol' : '');
+    const nightStale = !m && !eod && nightPriceTag(quote);
+    delay.hidden = !m && !eod && !nightStale;
+    if (m) {
+      setText(delay, `${Math.round(Number(m[1]) / 60)} min delay`);
+    } else if (eod) {
+      setText(delay, 'End of day');
+    } else if (nightStale) {
+      setText(delay, nightStale);
+    }
+    const delayTitle = eod ? 'TradingView only updates this symbol after the market closes'
+      : m ? 'TradingView is sending delayed data for this symbol'
+      : nightStale ? 'TradingView doesn’t send night-session trades, so this is the last after-hours price' : '';
+    setAttr(delay, 'title', delayTitle);
     updateChartViewerHeader(this);
   }
 
